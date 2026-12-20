@@ -1,0 +1,22 @@
+# Konfigurace přehrávače streamu z ESP32-CAM (/etc/default/esp32cam-viewer)
+STREAM_URL="http://192.168.4.1:81/stream"
+CHECK_URL="http://192.168.4.1/capture"
+
+# Výstup videa bez X:
+#   gpu  – škálování na GPU (Mali/lima), na Odroid U3 ~20 % CPU (výchozí)
+#   drm  – záloha, když gpu nefunguje; škálování na CPU (~270 % CPU)
+MPV_VO="gpu"
+
+# Konzole, na které se video zobrazí
+TTY="/dev/tty1"
+
+# Stavové informace přes video (IP adresa, signál WiFi, fps, čas): yes/no
+STATUS_OVERLAY="yes"
+
+# WiFi rozhraní ke kameře (prázdné = automaticky) a po kolika sekundách
+# nedostupnosti kamery vynutit nové připojení WiFi
+WIFI_IFACE=""
+REASSOC_AFTER=20
+
+# Další volby mpv (např. "--video-rotate=180" nebo "--drm-mode=1920x1080")
+MPV_EXTRA=""
