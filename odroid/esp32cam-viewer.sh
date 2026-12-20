@@ -54,7 +54,7 @@ shown=0
 down_since=$SECONDS
 last_reassoc=0
 while true; do
-    if ! curl -s -o /dev/null --max-time 4 "$CHECK_URL"; then
+    if ! curl -s -o /dev/null --max-time 10 "$CHECK_URL"; then
         [ $waiting -eq 0 ] && down_since=$SECONDS
         if [ $((SECONDS - down_since)) -ge "$REASSOC_AFTER" ] && \
            [ $((SECONDS - last_reassoc)) -ge "$REASSOC_AFTER" ]; then
@@ -78,9 +78,9 @@ while true; do
         --fs --keepaspect=yes --no-audio --osc=no --osd-level=0 \
         --no-input-default-bindings --input-terminal=no --really-quiet \
         --untimed --cache=no --demuxer-readahead-secs=0 --ytdl=no \
-        --demuxer-lavf-o=fflags=+nobuffer,rw_timeout=5000000 \
+        --demuxer-lavf-o=fflags=+nobuffer,rw_timeout=15000000 \
         --demuxer-lavf-probesize=32 --demuxer-lavf-analyzeduration=0.1 \
-        --network-timeout=5 \
+        --network-timeout=15 \
         "${SCRIPT_OPTS[@]}" \
         $MPV_EXTRA \
         "$STREAM_URL" < /dev/null

@@ -23,6 +23,21 @@
 #define CAM_VFLIP        0            // 1 = otočit obraz svisle
 #define CAM_HMIRROR      0            // 1 = zrcadlit vodorovně
 
+// Strop zesílení: 0=2x 1=4x 2=8x 3=16x 4=32x 5=64x 6=128x
+// Výchozí 2x knihovny nutí snímač při slabším světle prodlužovat expozici až na ~1 fps;
+// vyšší strop = vyšší fps za šera, ale zrnitější obraz. Lze měnit za běhu přes /control.
+#define CAM_GAINCEILING  3
+
+// Hlídání minimální snímkové frekvence: když stream klesne pod CAM_MIN_FPS (auto expozice
+// za šera), přepne se na pevnou expozici CAM_GUARD_AEC (max. 1200) + automatické zesílení;
+// zpět na auto expozici, až je zesílení minimální. 0 = vypnuto. Za běhu: /control?var=min_fps
+#define CAM_MIN_FPS      2
+#define CAM_GUARD_AEC    1200
+
+// Když se snímač nepodaří inicializovat, WiFi běží dál a ESP32 se restartuje až po
+// této době (s), aby šlo zjistit stav přes /status a nahrát firmware přes /update
+#define CAM_FAIL_RESTART_S 300
+
 // Kolik po sobě jdoucích chyb kamery vede k restartu ESP32
 #define CAM_MAX_ERRORS   20
 

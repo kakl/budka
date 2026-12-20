@@ -1,4 +1,4 @@
-# Poznámky k projektu: stav k 20. 12. 2026
+# Poznámky k projektu: stav k 21. 12. 2026
 
 Cíl: kamera ESP32-CAM v ptačí budce na stromě, asi 20 m od okna. Video z ní se
 automaticky přehrává na monitoru u Odroidu U3+, bez X. Později přibude přístup
@@ -42,8 +42,16 @@ Podrobný návod: `README.md`.
   (na 40 MHz byly potíže s připojením), plný vysílací výkon. Výkon nesnižovat,
   kvůli 20 m na strom.
 - `:81/stream` MJPEG (jen 1 divák), `/capture`, `/status` (JSON), `/led?mode=&brightness=`.
-- SVGA, JPEG kvalita 12, `CAMERA_GRAB_LATEST`. Reálně ~21 fps na světle. Ve tmě
-  snímač prodlouží expozici a fps klesá na 2–10.
+- SVGA, JPEG kvalita 12, `CAMERA_GRAB_LATEST`. Reálně ~21 fps na světle.
+- **Za šera:** strop zesílení 16×, protože výchozí 2× vedlo k ~1 fps a timeoutům na Odroidu.
+  Hlídání minimálních fps (`CAM_MIN_FPS 2`): pevná expozice 1200 + auto zesílení,
+  návrat k auto expozici při minimálním zesílení. `fps` a `fps_guard` jsou v `/status`.
+- `/control?var=&val=` ladí snímač za běhu (ukládá do NVS), `/control?var=reset` maže.
+- **OTA:** `POST /update`, skript `./ota.sh` (přes Odroid, ~10 s). Rozdělení paměti
+  `min_spiffs.csv` (2× app). Po kabelu jen při změně rozdělení paměti nebo když nenaběhne.
+- Když se snímač nespustí („camera not supported“), WiFi běží dál a restart je po 5 min.
+  Softwarový restart snímač neresetuje: před spuštěním se cyklí PWDN. Jednou pomohlo
+  až odpojení napájení.
 - **Hlídání:** když je připojený klient WiFi, ale 90 s nepřijde žádný HTTP požadavek
   ani neodejde snímek, ESP32 se restartuje. Vyzkoušeno, funguje.
 - Restart i po 20 chybách kamery za sebou.
@@ -54,6 +62,8 @@ Podrobný návod: `README.md`.
   - GPU (lima): ~23 fps a ~18 % CPU. `--vo=drm`: jen ~6 fps a ~270 % CPU.
 - Když kamera vypadne, na monitoru je „Čekám na kameru…“ a IP. Po 20 s
   nedostupnosti skript zavolá `wpa_cli reassociate`.
+- Časové limity: mpv `rw_timeout` / `network-timeout` 15 s a kontrola `/capture` 10 s,
+  protože za šera jsou snímky pomalé.
 - Stavový řádek ukazuje hostname, IP ethernetu (`enu2`), signál WiFi, čas a fps.
   - fps se počítá z `time-pos` × 25: MJPEG nemá časové značky a lavf dává
     každému snímku 1/25 s. `estimated-frame-number` je pořád 0.
@@ -83,6 +93,9 @@ journalctl -fu esp32cam-viewer
 journalctl -fu netplan-wpa-wlx0013ef3f05c2
 curl http://192.168.4.1/status
 ```
+
+Nahrání po kabelu selže, když port drží jiný proces (třeba zachytávání sériové linky).
+Před nahráním zkontrolovat `fuser /dev/ttyUSB0`.
 
 Stream bere jen jednoho diváka. Pro testy na Odroidu nejdřív
 `sudo systemctl stop esp32cam-viewer` a potom zase `start`.

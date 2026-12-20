@@ -17,12 +17,18 @@ Nastavení (SSID, heslo, rozlišení, kvalita, otočení obrazu): `include/confi
 
 Hotový binární soubor: `.pio/build/esp32cam/firmware.bin`.
 
+**Nahrání přes WiFi (OTA):** `./ota.sh`. Skript firmware přeloží, zkopíruje na Odroid a ten ho pošle kameře (`POST /update`, trvá asi 10 s). Po kabelu je potřeba nahrávat jen při změně rozdělení paměti (`partitions`) nebo když firmware nenaběhne. Pozor: dokud běží zachytávání sériové linky, nahrání po kabelu selže („multiple access on port“).
+
 Adresy:
 - `http://192.168.4.1/`: náhled v prohlížeči
 - `http://192.168.4.1/capture`: jeden snímek JPEG
 - `http://192.168.4.1:81/stream`: stream MJPEG (vždy jen 1 divák)
 - `http://192.168.4.1/status`: stav v JSON (doba běhu, paměť, počet diváků, LED)
+- `http://192.168.4.1/control?var=<název>&val=<číslo>`: nastavení snímače za běhu, ukládá se. Názvy: `gainceiling` (0=2× … 6=128×), `aec`, `aec2`, `aec_value` (0–1200), `ae_level`, `agc`, `agc_gain`, `brightness`, `contrast`, `saturation`, `quality`, `vflip`, `hmirror`, `min_fps`. Uložená nastavení smaže `var=reset`.
+- `POST http://192.168.4.1/update`: nahrání firmwaru přes WiFi
 - `http://192.168.4.1/led?mode=0|1|2&brightness=0..255`: bílá LED (0 vypnuto, 1 svítí při streamu, 2 svítí trvale). Nastavení se uloží. Jas nad ~80 LED při dlouhém svícení zničí.
+
+Za šera: strop zesílení je 16× (výchozí 2× z knihovny vedlo k ~1 fps). Hlídání minimálních fps: když stream dvakrát po sobě klesne pod 2 fps, přepne se na pevnou expozici 1200 a automatické zesílení (~15–20 fps, tmavší a zrnitější obraz). Automatická expozice se vrátí, když je zesílení 30 s minimální. Když se snímač nepodaří spustit, WiFi a `/status`/`/update` běží dál a restart přijde po 5 min. Softwarový restart snímač neresetuje, proto se před spuštěním vypíná a zapíná přes PWDN.
 
 AP vysílá v kanálu 20 MHz, je to odolnější proti rušení a má větší dosah. Hlídání na straně kamery: když je připojený klient WiFi, ale 90 s nepřijde žádný HTTP požadavek ani neodejde snímek, ESP32 se restartuje (`AP_IDLE_RESTART_S`).
 
