@@ -10,12 +10,14 @@ PSK="kamera1234"     # musí odpovídat include/config.h ve firmwaru
 
 echo "== Instaluji balíčky (mpv, curl)"
 apt-get update
-apt-get install -y --no-install-recommends mpv curl wpasupplicant
+apt-get install -y --no-install-recommends mpv curl wpasupplicant iw iputils-ping
 
 echo "== Kopíruji soubory"
 install -m 755 esp32cam-viewer.sh /usr/local/bin/esp32cam-viewer.sh
 install -D -m 644 esp32cam-status.lua /usr/local/share/esp32cam/esp32cam-status.lua
 [ -f /etc/default/esp32cam-viewer ] || install -m 644 esp32cam-viewer.default /etc/default/esp32cam-viewer
+# starší konfigurace kontrolovala kameru přes /capture, který čeká na celý snímek
+sed -i 's|^CHECK_URL="http://192.168.4.1/capture"$|CHECK_URL="http://192.168.4.1/status"|' /etc/default/esp32cam-viewer
 install -m 644 esp32cam-viewer.service /etc/systemd/system/esp32cam-viewer.service
 
 echo "== Ovladač USB WiFi"

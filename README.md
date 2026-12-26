@@ -48,6 +48,8 @@ Skript:
 - přes NetworkManager vytvoří WiFi připojení `esp32cam`; nenastaví ho jako výchozí bránu, takže ethernet a internet zůstanou,
 - nainstaluje a zapne službu `esp32cam-viewer`, která po startu zobrazí stream přes celou obrazovku na `tty1`. Když kamera vypadne, ukáže hlášku „Čekám na kameru…“ a připojí se znovu.
 
+Obnova spojení: dostupnost se kontroluje přes `/status`. Dokud kamera odpovídá aspoň na ping, WiFi se neshazuje (jen když HTTP nejde déle než 180 s, načte se znovu ovladač). Když neodpovídá vůbec, po 20 s se WiFi jednou znovu připojí, po dalších 20 s se znovu načte ovladač a pak vždy po 180 s. Časy se nastavují v `/etc/default/esp32cam-viewer` (`REASSOC_AFTER`, `RELOAD_AFTER`, `RELOAD_INTERVAL`).
+
 Nastavení přehrávače je v `/etc/default/esp32cam-viewer`. Výchozí je výstup přes GPU (`MPV_VO="gpu"`, ~20 % CPU). Kdyby nefungoval, nastavte `MPV_VO="drm"` (počítá procesor, ~270 % CPU).
 
 ```bash

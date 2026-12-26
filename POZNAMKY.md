@@ -60,10 +60,12 @@ Podrobný návod: `README.md`.
 - Služba `esp32cam-viewer` spouští `mpv --vo=gpu --gpu-context=drm` na tty1
   (getty@tty1 má vypnutý).
   - GPU (lima): ~23 fps a ~18 % CPU. `--vo=drm`: jen ~6 fps a ~270 % CPU.
-- Když kamera vypadne, na monitoru je „Čekám na kameru…“ a IP. Po 20 s
-  nedostupnosti skript zavolá `wpa_cli reassociate`.
-- Časové limity: mpv `rw_timeout` / `network-timeout` 15 s a kontrola `/capture` 10 s,
-  protože za šera jsou snímky pomalé.
+- Když kamera vypadne, na monitoru je „Čekám na kameru…“ a IP. Když kamera
+  neodpovídá ani na ping, skript po 20 s jednou zavolá `wpa_cli reassociate`, po dalších
+  20 s znovu načte ovladač WiFi a pak ho načítá každých 180 s. Dřív volal `reassociate`
+  každých ~24 s dokola a `rtl8xxxu` se tím zasekl (26. 12. 2026).
+- Časové limity: mpv `rw_timeout` / `network-timeout` 15 s a kontrola `/status` 5 s
+  (`/status` na snímek nečeká, `/capture` ano).
 - Stavový řádek ukazuje hostname, IP ethernetu (`enu2`), signál WiFi, čas a fps.
   - fps se počítá z `time-pos` × 25: MJPEG nemá časové značky a lavf dává
     každému snímku 1/25 s. `estimated-frame-number` je pořád 0.
@@ -114,5 +116,6 @@ Stream bere jen jednoho diváka. Pro testy na Odroidu nejdřív
    případně omezit maximální expozici ve firmwaru (vyšší fps, tmavší obraz).
 4. Volitelně: pevný strop jasu bílé LED ve firmwaru, aby ji nešlo zničit přes
    `/led?brightness=`.
-5. Pokud by se `rtl8xxxu` zase zasekával: ve skriptu přidat krok
-   „znovu načíst ovladač“ jako další stupeň po `reassociate`.
+5. **Výpadky WiFi na větší vzdálenost.** 26. 12. 2026: blízko -19 dBm a ~23 fps, dál
+   -52 až -64 dBm, výpadky až 6 s a 7,5 % ztracených pingů. Tmou to nebylo, zesílení bylo
+   nízké. Nejspíš záleží na natočení antén.
