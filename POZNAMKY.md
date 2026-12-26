@@ -66,6 +66,7 @@ Podrobný návod: `README.md`.
   každých ~24 s dokola a `rtl8xxxu` se tím zasekl (26. 12. 2026).
 - Časové limity: mpv `rw_timeout` / `network-timeout` 15 s a kontrola `/status` 5 s
   (`/status` na snímek nečeká, `/capture` ano).
+- Přehrávač loguje jen s `DEBUG_LOG="yes"` v `/etc/default/esp32cam-viewer` (šetří SD kartu).
 - Stavový řádek ukazuje hostname, IP ethernetu (`enu2`), signál WiFi, čas a fps.
   - fps se počítá z `time-pos` × 25: MJPEG nemá časové značky a lavf dává
     každému snímku 1/25 s. `estimated-frame-number` je pořád 0.

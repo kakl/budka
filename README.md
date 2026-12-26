@@ -50,10 +50,12 @@ Skript:
 
 Obnova spojení: dostupnost se kontroluje přes `/status`. Dokud kamera odpovídá aspoň na ping, WiFi se neshazuje (jen když HTTP nejde déle než 180 s, načte se znovu ovladač). Když neodpovídá vůbec, po 20 s se WiFi jednou znovu připojí, po dalších 20 s se znovu načte ovladač a pak vždy po 180 s. Časy se nastavují v `/etc/default/esp32cam-viewer` (`REASSOC_AFTER`, `RELOAD_AFTER`, `RELOAD_INTERVAL`).
 
+Přehrávač standardně nic neloguje, aby se neopotřebovávala SD karta. Pro ladění výpadků nastavte v `/etc/default/esp32cam-viewer` `DEBUG_LOG="yes"` a službu restartujte.
+
 Nastavení přehrávače je v `/etc/default/esp32cam-viewer`. Výchozí je výstup přes GPU (`MPV_VO="gpu"`, ~20 % CPU). Kdyby nefungoval, nastavte `MPV_VO="drm"` (počítá procesor, ~270 % CPU).
 
 ```bash
-journalctl -fu esp32cam-viewer      # log
+journalctl -fu esp32cam-viewer      # log (podrobnosti jen s DEBUG_LOG="yes")
 sudo systemctl restart esp32cam-viewer
 ```
 

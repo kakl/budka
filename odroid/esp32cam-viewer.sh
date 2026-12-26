@@ -17,7 +17,9 @@ RELOAD_INTERVAL="${RELOAD_INTERVAL:-180}" # s mezi dalšími načteními ovlada�
 
 WIFI_DRIVER=""
 
-log() { echo "$*"; }
+DEBUG_LOG="${DEBUG_LOG:-no}"              # yes = psát do logu (jen pro ladění, šetří SD kartu)
+
+log() { [ "$DEBUG_LOG" = "yes" ] && echo "$*"; return 0; }
 
 # Zjistí WiFi rozhraní (prázdné WIFI_IFACE = první bezdrátové) a jeho ovladač. Volá se
 # opakovaně: rozhraní může při startu chybět a při načítání ovladače na chvíli zmizí.

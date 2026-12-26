@@ -21,5 +21,9 @@ REASSOC_AFTER=20
 RELOAD_AFTER=20
 RELOAD_INTERVAL=180
 
+# Podrobný log výpadků a obnovy spojení (journalctl -u esp32cam-viewer). Zapínat jen
+# pro ladění, jinak zbytečně zapisuje na SD kartu: yes/no
+DEBUG_LOG="no"
+
 # Další volby mpv (např. "--video-rotate=180" nebo "--drm-mode=1920x1080")
 MPV_EXTRA=""
